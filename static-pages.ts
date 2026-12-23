@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Plugin } from "vite";
-import { faqItems, podcastFaqSchema, podcastMeta } from "./client/src/data/podcast";
+import { faqItems, podcastFaqSchema, podcastHeroImage, podcastMeta } from "./client/src/data/podcast";
 
 const BASE_URL = "https://www.mercavejo.com.br";
 
@@ -18,7 +18,7 @@ const metaTag = (attr: string, key: string) => new RegExp(`<meta\\s+${attr}="${k
 const jsonLd = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/;
 const noscript = /<noscript>\s*<main>[\s\S]*?<\/main>\s*<\/noscript>/;
 
-function podcastHtml(html: string): string {
+function podcastHtml(html: string, script: string): string {
   const url = `${BASE_URL}${podcastMeta.canonicalPath}`;
   const title = escapeHtml(podcastMeta.title);
   const description = escapeHtml(podcastMeta.description);
@@ -43,6 +43,13 @@ function podcastHtml(html: string): string {
     page,
     jsonLd,
     `<script type="application/ld+json">${JSON.stringify(data)}</script>\n  <script type="application/ld+json" id="podcast-faq-schema">${JSON.stringify(podcastFaqSchema)}</script>`,
+  );
+
+  // A página é carregada sob demanda; aqui já se sabe que ela será usada.
+  page = swap(
+    page,
+    /<\/head>/,
+    `  <link rel="modulepreload" crossorigin href="/${script}" />\n  <link rel="preload" as="image" fetchpriority="high" href="${podcastHeroImage}" />\n</head>`,
   );
 
   const faq = faqItems
@@ -72,10 +79,14 @@ export function staticPages(): Plugin {
   return {
     name: "mercavejo-static-pages",
     apply: "build",
-    writeBundle(options) {
+    writeBundle(options, bundle) {
       const dir = options.dir!;
+      const chunk = Object.values(bundle).find(
+        (item) => item.type === "chunk" && item.facadeModuleId?.endsWith("/pages/Podcast.tsx"),
+      );
+      if (!chunk) throw new Error("static-pages: arquivo da página de podcast não encontrado");
       const html = fs.readFileSync(path.join(dir, "index.html"), "utf8");
-      fs.writeFileSync(path.join(dir, "podcast.html"), podcastHtml(html));
+      fs.writeFileSync(path.join(dir, "podcast.html"), podcastHtml(html, chunk.fileName));
       fs.writeFileSync(path.join(dir, "404.html"), notFoundHtml(html));
     },
   };

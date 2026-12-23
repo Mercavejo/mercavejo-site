@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Header from "@/components/Header";
 import { usePageMeta } from "@/lib/seo";
-import { faqItems, podcastFaqSchema, podcastMeta } from "@/data/podcast";
+import { faqItems, podcastFaqSchema, podcastHeroImage, podcastMeta } from "@/data/podcast";
 import { trackLeadIntent } from "@/lib/analytics";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -112,14 +112,14 @@ export default function Podcast() {
       <main id="main-content">
         {/* Hero Section */}
         <section className="relative py-20 bg-[#0F3A7D] text-white overflow-hidden">
-          <img src="/images/web/estudio.webp" alt="Estúdio Mercavejo" className="absolute inset-0 h-full w-full object-cover object-center opacity-25" />
+          <img src={podcastHeroImage} fetchPriority="high" alt="Estúdio Mercavejo" className="absolute inset-0 h-full w-full object-cover object-center opacity-25" />
           <div className="absolute inset-0 bg-[#0F3A7D]/80" />
           
           <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="max-w-3xl">
               <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={{ y: 20 }}
+                animate={{ y: 0 }}
                 transition={{ duration: 0.6 }}
               >
                 <span className="inline-block py-1 px-3 rounded-full bg-[#d4b67b] text-[#0F3A7D] text-sm font-bold mb-6">

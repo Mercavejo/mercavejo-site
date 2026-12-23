@@ -5,6 +5,8 @@ export const podcastMeta = {
   canonicalPath: '/podcast',
 };
 
+export const podcastHeroImage = '/images/web/estudio-capa.webp';
+
 export const faqItems = [
   { question: 'Quanto custa a locação do estúdio?', answer: 'A locação do estúdio custa R$ 500 por hora e inclui cenário, iluminação profissional, até quatro microfones, acompanhamento técnico de áudio, gravação em 4K e entrega dos arquivos brutos.' },
   { question: 'Quantas pessoas podem participar da gravação?', answer: 'O estúdio comporta até quatro participantes com microfones individuais, mantendo uma estrutura confortável para conversas, entrevistas e mesas de podcast.' },

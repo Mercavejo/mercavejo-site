@@ -51,9 +51,10 @@ export default function Hero() {
     <section className="bg-white py-12 sm:py-16 lg:min-h-[calc(100vh-5rem)] lg:flex lg:items-center">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Sem fade: é o maior texto da tela e precisa aparecer na primeira pintura. */}
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 12 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.45, ease: 'easeOut' }}
             className="lg:col-span-7"
           >
