@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { trackFormSubmitSuccess, trackLeadIntent } from '@/lib/analytics';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Mail, Phone, MapPin, Send, MessageCircle } from 'lucide-react';
@@ -8,12 +9,33 @@ type ContactReason = 'Orçamento' | 'Suporte' | 'Parceria' | 'Outros';
 
 export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [selectedService, setSelectedService] = useState<string>('');
+  const [fallbackWhatsappUrl, setFallbackWhatsappUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      if (detail) {
+        setSelectedService(detail);
+        setForm((prev) => ({ ...prev, reason: 'Orçamento' }));
+      }
+    };
+    window.addEventListener('mercavejo:select-service', handler);
+    return () => window.removeEventListener('mercavejo:select-service', handler);
+  }, []);
 
   const [form, setForm] = useState({
     name: '',
     email: '',
     reason: 'Orçamento' as ContactReason,
   });
+
+  const nameError = submitted && form.name.trim().length < 2 ? 'Informe seu nome completo.' : '';
+  const emailError =
+    submitted && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())
+      ? 'Informe um e-mail válido.'
+      : '';
 
   const canSubmit = useMemo(() => {
     const nameOk = form.name.trim().length >= 2;
@@ -29,6 +51,7 @@ export default function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitted(true);
 
     if (!canSubmit) {
       toast.error('Preencha nome e email corretamente.');
@@ -36,86 +59,127 @@ export default function Contact() {
     }
 
     setIsSubmitting(true);
-    const message = encodeURIComponent([
+    setFallbackWhatsappUrl(null);
+    const lines = [
       'Olá! Vim pelo site da Mercavejo.',
       `Nome: ${form.name.trim()}`,
       `E-mail: ${form.email.trim()}`,
       `Motivo: ${form.reason}`,
-    ].join('\n'));
+    ];
+    if (selectedService) {
+      lines.push(`Serviço de interesse: ${selectedService}`);
+    }
+    const message = encodeURIComponent(lines.join('\n'));
     const contactUrl = `https://wa.me/${whatsappPhone}?text=${message}`;
     const popup = window.open(contactUrl, '_blank', 'noopener,noreferrer');
 
     if (!popup) {
-      toast.error('Não foi possível abrir o WhatsApp. Verifique o bloqueador de pop-ups.');
+      setFallbackWhatsappUrl(contactUrl);
+      toast.error('Pop-up bloqueado. Use o botão abaixo para abrir o WhatsApp.');
       setIsSubmitting(false);
       return;
     }
 
+    trackLeadIntent('contact_form', selectedService || form.reason);
+    trackFormSubmitSuccess();
     toast.success('WhatsApp aberto com sua mensagem pronta.');
     setForm({ name: '', email: '', reason: 'Orçamento' });
+    setSelectedService('');
+    setSubmitted(false);
     setIsSubmitting(false);
   };
 
   return (
     <section
       id="contact"
-      className="relative py-20 sm:py-32 bg-white overflow-hidden"
+      className="bg-white py-20 sm:py-28"
     >
-      {/* Fundo decorativo sutil para manter o padrão do site */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-24 -left-24 h-[420px] w-[420px] rounded-full bg-gradient-to-br from-[#0F3A7D]/5 via-blue-500/5 to-transparent blur-3xl" />
-        <div className="absolute -bottom-24 -right-24 h-[520px] w-[520px] rounded-full bg-gradient-to-br from-[#d4b67b]/10 via-yellow-400/5 to-transparent blur-3xl" />
-      </div>
-
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="max-w-5xl mx-auto">
-          <div className="relative">
-            <Card className="relative overflow-hidden rounded-3xl border border-slate-100 shadow-2xl">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-5xl">
+            <Card className="overflow-hidden rounded-2xl border border-slate-200 shadow-lg">
               <div className="grid grid-cols-1 lg:grid-cols-2">
                 {/* LADO ESQUERDO (FORMULÁRIO) */}
                 <div className="bg-white p-8 sm:p-10">
                   <div className="mb-8">
-                    <h2 className="text-3xl sm:text-4xl font-display text-[#0F3A7D] mb-4">
+                    <h2 className="mb-4 font-display text-3xl text-[#0F3A7D] sm:text-4xl">
                       Entre em contato conosco
                     </h2>
-                    <p className="text-gray-600 leading-relaxed">
+                    <p className="leading-relaxed text-slate-600">
                       Estamos prontos para ajudar seu negócio a crescer. Descubra como podemos transformar sua estratégia de marketing.
                     </p>
                   </div>
 
-                  <form onSubmit={handleSubmit} className="space-y-5">
+                  {selectedService && (
+                    <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-[#d4b67b]/50 bg-[#d4b67b]/10 px-4 py-2.5 text-sm text-[#0F3A7D]">
+                      <span>Serviço selecionado: <strong>{selectedService}</strong></span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedService('')}
+                        className="text-xs font-semibold underline hover:no-underline"
+                      >
+                        Remover
+                      </button>
+                    </div>
+                  )}
+
+                  <form onSubmit={handleSubmit} noValidate className="space-y-5">
                     {/* Nome */}
                     <div className="space-y-1.5">
-                      <label className="text-sm font-bold text-slate-700 uppercase tracking-wider">Nome</label>
+                      <label htmlFor="contact-name" className="text-sm font-bold uppercase tracking-wider text-slate-700">
+                        Nome
+                      </label>
                       <input
+                        id="contact-name"
+                        type="text"
                         value={form.name}
                         onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                        className="w-full px-4 py-3.5 rounded-xl border border-gray-200 focus:border-[#0F3A7D] focus:ring-2 focus:ring-[#0F3A7D]/10 outline-none transition-all duration-300 bg-gray-50/50"
+                        aria-invalid={!!nameError}
+                        aria-describedby={nameError ? 'contact-name-error' : undefined}
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3.5 outline-none transition-colors focus:border-[#0F3A7D] focus:ring-2 focus:ring-[#0F3A7D]/10"
                         placeholder="Seu nome completo"
                       />
+                      {nameError && (
+                        <p id="contact-name-error" className="text-xs font-medium text-red-600">
+                          {nameError}
+                        </p>
+                      )}
                     </div>
 
                     {/* Email */}
                     <div className="space-y-1.5">
-                      <label className="text-sm font-bold text-slate-700 uppercase tracking-wider">Email</label>
+                      <label htmlFor="contact-email" className="text-sm font-bold uppercase tracking-wider text-slate-700">
+                        Email
+                      </label>
                       <input
+                        id="contact-email"
+                        type="email"
                         value={form.email}
                         onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
-                        className="w-full px-4 py-3.5 rounded-xl border border-gray-200 focus:border-[#0F3A7D] focus:ring-2 focus:ring-[#0F3A7D]/10 outline-none transition-all duration-300 bg-gray-50/50"
+                        aria-invalid={!!emailError}
+                        aria-describedby={emailError ? 'contact-email-error' : undefined}
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3.5 outline-none transition-colors focus:border-[#0F3A7D] focus:ring-2 focus:ring-[#0F3A7D]/10"
                         placeholder="seuemail@exemplo.com"
                         inputMode="email"
                       />
+                      {emailError && (
+                        <p id="contact-email-error" className="text-xs font-medium text-red-600">
+                          {emailError}
+                        </p>
+                      )}
                     </div>
 
                     {/* Motivo */}
                     <div className="space-y-1.5">
-                      <label className="text-sm font-bold text-slate-700 uppercase tracking-wider">Motivo</label>
+                      <label htmlFor="contact-reason" className="text-sm font-bold uppercase tracking-wider text-slate-700">
+                        Motivo
+                      </label>
                       <select
+                        id="contact-reason"
                         value={form.reason}
                         onChange={(e) =>
                           setForm((p) => ({ ...p, reason: e.target.value as ContactReason }))
                         }
-                        className="w-full px-4 py-3.5 rounded-xl border border-gray-200 focus:border-[#0F3A7D] focus:ring-2 focus:ring-[#0F3A7D]/10 outline-none transition-all duration-300 bg-gray-50/50"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3.5 outline-none transition-colors focus:border-[#0F3A7D] focus:ring-2 focus:ring-[#0F3A7D]/10"
                       >
                         <option value="Orçamento">Orçamento</option>
                         <option value="Suporte">Suporte</option>
@@ -126,7 +190,7 @@ export default function Contact() {
 
                     <Button
                       type="submit"
-                      disabled={!canSubmit}
+                      disabled={isSubmitting}
                       className="w-full bg-[#0F3A7D] hover:bg-[#0a2555] text-white font-bold rounded-xl shadow-lg py-7 transition-all duration-300 disabled:opacity-50"
                     >
                       {isSubmitting ? (
@@ -138,6 +202,21 @@ export default function Contact() {
                       )}
                     </Button>
 
+                    {fallbackWhatsappUrl && (
+                      <a
+                        href={fallbackWhatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackLeadIntent('contact_form_fallback', selectedService || form.reason)}
+                        data-umami-event="whatsapp_click"
+                        data-umami-event-posicao="formulario_fallback"
+                        className="flex items-center justify-center gap-2 w-full rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold py-3.5 transition-colors"
+                      >
+                        <MessageCircle className="w-5 h-5" />
+                        Abrir WhatsApp agora
+                      </a>
+                    )}
+
                     <p className="text-xs text-center text-slate-400">
                       Sua solicitação será direcionada para nossa equipe comercial.
                     </p>
@@ -145,10 +224,8 @@ export default function Contact() {
                 </div>
 
                 {/* LADO DIREITO (painel colorido com infos) */}
-                <div className="relative p-8 sm:p-10 text-white bg-[#0F3A7D]">
-                  <div className="pointer-events-none absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_top_right,rgba(212,182,123,0.4),transparent_70%)]" />
-
-                  <div className="relative h-full flex flex-col">
+                <div className="p-8 sm:p-10 text-white bg-[#0F3A7D]">
+                  <div className="h-full flex flex-col">
                     <div className="mb-10">
                       <h3 className="text-2xl sm:text-3xl font-display mb-3">Mercavejo</h3>
                       <p className="text-white/70">
@@ -190,7 +267,7 @@ export default function Contact() {
                         </div>
                         <div>
                           <div className="text-xs font-bold text-[#d4b67b] uppercase tracking-widest mb-1">Localização</div>
-                          <div className="text-lg font-medium">Catanduva, SP</div>
+                          <div className="text-base font-medium leading-snug">Rua Teresina, 419 - Centro<br />Catanduva - SP · CEP 15800-300</div>
                         </div>
                       </div>
                     </div>
@@ -200,6 +277,9 @@ export default function Contact() {
                         href={whatsappHref}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => trackLeadIntent('contact_whatsapp_panel')}
+                        data-umami-event="whatsapp_click"
+                        data-umami-event-posicao="contato"
                         className="flex items-center justify-center gap-3 w-full py-4 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold transition-all shadow-lg"
                       >
                         <MessageCircle className="w-6 h-6" />
@@ -210,7 +290,6 @@ export default function Contact() {
                 </div>
               </div>
             </Card>
-          </div>
         </div>
       </div>
     </section>

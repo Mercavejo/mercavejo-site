@@ -40,8 +40,8 @@ const faqs = [
 
 export default function FAQ() {
   return (
-    <section id="faq" className="relative py-20 sm:py-32 bg-[#20447D] text-white z-20">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="faq" className="bg-[#0F3A7D] py-20 text-white sm:py-28">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto text-center mb-16">
           <h2 className="text-4xl sm:text-5xl font-display mb-6">
             Perguntas Frequentes

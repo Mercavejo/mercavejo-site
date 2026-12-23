@@ -1,0 +1,5 @@
+.git
+node_modules
+dist
+opencode.json
+opencode.json:Zone.Identifier

@@ -1,41 +1,38 @@
 const clients = [
-  { name: 'EXONLINE', logo: '/images/exonline.webp' },
-  { name: 'FIDELIDADE', logo: '/images/fidelidade.webp' },
-  { name: 'OPTICA', logo: '/images/optica.webp' },
-  { name: 'LUCIANA', logo: '/images/luciana.webp' },
-  { name: 'RIOFIBRA', logo: '/images/riofibra.webp' },
-  { name: 'NETFLEX', logo: '/images/netflex.webp' },
-  { name: 'SCOZ', logo: '/images/scoz.webp' },
-  { name: 'VOX', logo: '/images/voxfm.webp' },
+  { name: 'Exonline', logo: '/images/exonline.webp', isWhite: true },
+  { name: 'Fidelidade', logo: '/images/fidelidade.webp', isWhite: false },
+  { name: 'Óptica Brasil', logo: '/images/optica.webp', isWhite: true },
+  { name: 'Luciana', logo: '/images/luciana.webp', isWhite: false },
+  { name: 'Rio Fibra', logo: '/images/riofibra.webp', isWhite: true },
+  { name: 'Netflex', logo: '/images/netflex.webp', isWhite: true },
+  { name: 'Açougue Scoz', logo: '/images/scoz.webp', isWhite: false },
+  { name: 'Vox FM', logo: '/images/voxfm.webp', isWhite: false },
 ];
 
 export default function Clients() {
   return (
-    <section className="relative overflow-hidden border-y border-white/5 bg-[#20447D] py-10 sm:py-14">
-      <style>{`
-        @keyframes mercavejo-marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
-        .marquee-track { animation: mercavejo-marquee 42s linear infinite; will-change: transform; }
-        @media (prefers-reduced-motion: reduce) { .marquee-track { animation-play-state: paused; } }
-      `}</style>
-
-      <div className="container mx-auto mb-7 px-4 text-center sm:mb-10">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#d4b67b] opacity-80 sm:text-sm sm:tracking-widest">
+    <section className="border-y border-slate-200 bg-slate-50 py-12 sm:py-14">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <p className="mb-8 text-center text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
           Empresas que confiam na Mercavejo
         </p>
-      </div>
 
-      <div className="overflow-hidden">
-        <div
-          className="overflow-hidden sm:[transform:rotateX(10deg)] sm:[transform-style:preserve-3d]"
-          style={{ maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)', WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)' }}
-        >
-          <div className="marquee-track flex w-max whitespace-nowrap">
-            {[...clients, ...clients].map((client, index) => (
-              <div key={`${client.name}-${index}`} className="mx-5 flex h-14 w-24 flex-shrink-0 items-center justify-center sm:mx-10 sm:h-20 sm:w-32">
-                <img src={client.logo} alt={client.name} loading="lazy" className="max-h-full max-w-full object-contain opacity-65 grayscale brightness-125 transition-opacity duration-300 hover:opacity-100" />
-              </div>
-            ))}
-          </div>
+        <div className="grid grid-cols-2 items-center gap-6 sm:grid-cols-4 lg:grid-cols-8">
+          {clients.map((client) => (
+            <div
+              key={client.name}
+              className="flex h-14 items-center justify-center rounded-lg bg-white px-3 py-2 ring-1 ring-slate-200/70 transition-colors duration-200 hover:ring-slate-300"
+            >
+              <img
+                src={client.logo}
+                alt={client.name}
+                loading="lazy"
+                className={`max-h-9 max-w-full object-contain opacity-80 transition-all duration-200 hover:opacity-100 ${
+                  client.isWhite ? 'brightness-0' : 'grayscale hover:grayscale-0'
+                }`}
+              />
+            </div>
+          ))}
         </div>
       </div>
     </section>

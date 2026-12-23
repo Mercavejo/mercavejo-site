@@ -2,10 +2,10 @@
 User-agent: *
 Allow: /
 
-Host: https://mercavejo.com.br
+Host: https://www.mercavejo.com.br
 
 # Sitemap
-Sitemap: https://mercavejo.com.br/sitemap.xml
+Sitemap: https://www.mercavejo.com.br/sitemap.xml
 
 # Bloquear diretórios desnecessários
 Disallow: /api/

@@ -1,122 +1,146 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
-import Aurora from '@/components/effects/Aurora';
-
-const rotatingWords = ['Marketing', 'Tráfego', 'Design', 'Podcast'];
-const particles = Array.from({ length: 10 }, (_, i) => ({
-  left: (i * 53 + 11) % 100,
-  size: 2 + (i % 3),
-  duration: 12 + (i % 4) * 2,
-  delay: -(i * 1.2),
-  color: i % 3 === 0 ? '#d4b67b' : i % 3 === 1 ? '#20447D' : '#9db8dd',
-}));
-
-const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 18 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.55, delay, ease: 'easeOut' as const },
-});
-
-function RotatingWord() {
-  const [index, setIndex] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setIndex((p) => (p + 1) % rotatingWords.length), 3000);
-    return () => clearInterval(id);
-  }, []);
-
-  return (
-    <span className="relative inline-block">
-      <AnimatePresence mode="wait">
-        <motion.span
-          key={rotatingWords[index]}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="inline-block bg-gradient-to-r from-[#d4b67b] to-[#c9a36a] bg-clip-text text-transparent"
-        >
-          {rotatingWords[index]}
-        </motion.span>
-      </AnimatePresence>
-    </span>
-  );
-}
+import { motion } from 'framer-motion';
+import { ArrowRight, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { trackLeadIntent } from '@/lib/analytics';
 
 export default function Hero() {
-  const [isMobile, setIsMobile] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [isMuted, setIsMuted] = useState(true);
 
   useEffect(() => {
-    const query = window.matchMedia('(max-width: 767px), (prefers-reduced-motion: reduce)');
-    const update = () => setIsMobile(query.matches);
-    update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
+    const video = videoRef.current;
+    if (!video) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      video.pause();
+      setIsPlaying(false);
+      return;
+    }
+
+    video.play().catch(() => {
+      setIsPlaying(false);
+    });
   }, []);
 
+  const togglePlay = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      video.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+    } else {
+      video.pause();
+      setIsPlaying(false);
+    }
+  };
+
+  const toggleMute = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    const nextMuted = !isMuted;
+    video.muted = nextMuted;
+    setIsMuted(nextMuted);
+  };
+
   return (
-    <section className="relative h-auto min-h-0 overflow-hidden bg-white py-20 sm:h-screen sm:min-h-[600px] sm:py-0">
-      <style>{`@keyframes hero-float { 0% { transform: translateY(0); opacity: 0; } 12% { opacity: .55; } 88% { opacity: .55; } 100% { transform: translateY(-100vh); opacity: 0; } }`}</style>
-      <Aurora colors={['#20447D', '#d4b67b', '#0F3A7D']} intensity={0.65} speed={0.8} className="z-0" />
+    <section className="bg-white py-12 sm:py-16 lg:min-h-[calc(100vh-5rem)] lg:flex lg:items-center">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+            className="lg:col-span-7"
+          >
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-[#0F3A7D]/70 sm:text-sm">
+              Catanduva, SP · Desde 2009
+            </p>
 
-      {!isMobile && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-          {particles.map((p, i) => (
-            <span
-              key={i}
-              className="absolute bottom-[-10px] rounded-full"
-              style={{
-                left: `${p.left}%`,
-                width: p.size,
-                height: p.size,
-                background: p.color,
-                animation: `hero-float ${p.duration}s linear ${p.delay}s infinite`,
-              }}
-            />
-          ))}
-        </div>
-      )}
+            <h1 className="mb-5 font-display text-4xl leading-[1.06] tracking-tight text-[#0F3A7D] sm:text-5xl lg:text-[3.5rem]">
+              Agência de marketing, sites e estúdio de podcast em Catanduva.
+            </h1>
 
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 hidden opacity-25 sm:block"
-        style={{
-          backgroundImage: 'radial-gradient(rgba(15, 58, 125, 0.25) 1px, transparent 1px)',
-          backgroundSize: '28px 28px',
-          maskImage: 'radial-gradient(ellipse 75% 75% at 30% 40%, black 15%, transparent 78%)',
-          WebkitMaskImage: 'radial-gradient(ellipse 75% 75% at 30% 40%, black 15%, transparent 78%)',
-        }}
-      />
+            <p className="mb-8 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              Tráfego pago, gestão de redes sociais, criação de sites e gravação em estúdio próprio para clínicas, profissionais e empresas da região.
+            </p>
 
-      <div className="relative z-10 flex min-h-0 items-center sm:h-full sm:min-h-0">
-        <div className="container mx-auto px-5 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <motion.div {...fadeUp(0)} className="mb-5 inline-flex items-center gap-2 rounded-full border border-black/10 bg-black/5 px-4 py-2 backdrop-blur-sm">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d4b67b] opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#d4b67b]" />
-              </span>
-              <span className="text-sm font-medium text-[#0F3A7D]">Desde 2009 transformando negócios</span>
-            </motion.div>
-
-            <motion.h1 {...fadeUp(0.08)} className="mb-5 text-[2.7rem] font-display leading-[1.03] text-[#0F3A7D] sm:text-6xl lg:text-7xl">
-              O Melhor do <RotatingWord /> para seu Negócio
-            </motion.h1>
-
-            <motion.p {...fadeUp(0.16)} className="mb-7 max-w-xl text-base leading-relaxed text-[#0F3A7D] sm:text-xl">
-              Planejamos, criamos e executamos estratégias digitais que geram leads e aumentam sua receita. Com estúdio de podcast, tráfego pago e muito mais.
-            </motion.p>
-
-            <motion.div {...fadeUp(0.24)} className="flex flex-col gap-3 sm:flex-row sm:gap-4">
-              <Button className="w-full bg-[#d4b67b] px-6 py-5 text-base font-semibold text-[#0F3A7D] shadow-md transition-all duration-300 hover:bg-[#c9a36a] sm:w-auto sm:px-8 sm:py-6 sm:text-lg" onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}>
-                Solicite um Orçamento <ArrowRight className="h-5 w-5" />
+            <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
+              <Button
+                className="w-full bg-[#0F3A7D] px-6 py-6 text-base font-semibold text-white transition-colors duration-200 hover:bg-[#0a2a5c] sm:w-auto sm:px-7"
+                onClick={() => { trackLeadIntent('hero_cta', 'analise_gratuita'); document.getElementById('packages')?.scrollIntoView({ behavior: 'smooth' }); }}
+              >
+                Agendar Análise Gratuita <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
-              <Button variant="outline" className="w-full border-2 border-[#0F3A7D] px-6 py-5 text-base font-semibold text-[#0F3A7D] transition-all duration-300 hover:bg-[#0F3A7D]/5 sm:w-auto sm:px-8 sm:py-6 sm:text-lg" onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })}>
+              <Button
+                variant="outline"
+                className="w-full border border-[#0F3A7D]/30 px-6 py-6 text-base font-semibold text-[#0F3A7D] transition-colors duration-200 hover:border-[#0F3A7D] hover:bg-[#0F3A7D]/5 sm:w-auto sm:px-7"
+                onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })}
+              >
                 Conheça Nossos Serviços
               </Button>
-            </motion.div>
-          </div>
+            </div>
+
+            <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-slate-200 pt-6">
+              <div>
+                <dt className="text-xs text-slate-500 sm:text-sm">Mercado</dt>
+                <dd className="mt-1 font-display text-xl font-bold text-[#0F3A7D] sm:text-2xl">16+ anos</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-slate-500 sm:text-sm">Gestão contínua</dt>
+                <dd className="mt-1 font-display text-xl font-bold text-[#0F3A7D] sm:text-2xl">21 marcas</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-slate-500 sm:text-sm">Estúdio próprio</dt>
+                <dd className="mt-1 font-display text-xl font-bold text-[#0F3A7D] sm:text-2xl">10 podcasts</dd>
+              </div>
+            </dl>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.08, ease: 'easeOut' }}
+            className="flex justify-center lg:col-span-5 lg:justify-end"
+          >
+            <div className="relative w-full max-w-[330px] overflow-hidden rounded-2xl bg-slate-900 shadow-lg ring-1 ring-slate-200/80">
+              <video
+                ref={videoRef}
+                src="/images/mercavejo-hero.mp4"
+                poster="/images/Estúdio.webp"
+                muted={isMuted}
+                loop
+                playsInline
+                preload="metadata"
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                aria-label="Tour pelo espaço e estúdio da Mercavejo em Catanduva"
+                className="aspect-[9/16] w-full object-cover"
+              />
+
+              <div className="absolute bottom-3 right-3 z-10 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  aria-label={isMuted ? 'Ativar som do vídeo' : 'Silenciar vídeo'}
+                  aria-pressed={!isMuted}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-sm transition-colors hover:bg-black/85"
+                >
+                  {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={togglePlay}
+                  aria-label={isPlaying ? 'Pausar vídeo' : 'Reproduzir vídeo'}
+                  aria-pressed={!isPlaying}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-sm transition-colors hover:bg-black/85"
+                >
+                  {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>

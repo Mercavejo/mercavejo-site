@@ -1,7 +1,17 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-type="service">
 
 <head>
+  <meta name="page-type" content="service" />
+  <meta name="site-kind" content="other" />
+  <!-- Datafast Analytics -->
+  <script
+    defer
+    data-website-id="dfid_GgPLrAIeySJhrkyOir3WG"
+    data-domain="mercavejo.com.br"
+    src="https://datafa.st/js/script.js">
+  </script>
+
   <!-- Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-TLR59QBY75"></script>
   <script>
@@ -20,7 +30,7 @@
   <meta name="author" content="Mercavejo" />
 
   <!-- Canonical URL -->
-  <link rel="canonical" href="https://mercavejo.com.br/" />
+  <link rel="canonical" href="https://www.mercavejo.com.br/" />
 
   <!-- Favicon -->
   <link rel="icon" type="image/webp" href="/images/logo.webp" />
@@ -31,8 +41,10 @@
   <meta property="og:description"
     content="Agência de marketing em Catanduva para tráfego pago, redes sociais, sites, vídeos, vendas e produção de conteúdo em estúdio de podcast." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://mercavejo.com.br/" />
-  <meta property="og:image" content="https://mercavejo.com.br/images/logo.webp" />
+  <meta property="og:url" content="https://www.mercavejo.com.br/" />
+  <meta property="og:image" content="https://www.mercavejo.com.br/images/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="pt_BR" />
   <meta property="og:site_name" content="Mercavejo" />
 
@@ -41,7 +53,7 @@
   <meta name="twitter:title" content="Mercavejo | Agência de Marketing em Catanduva" />
   <meta name="twitter:description"
     content="Agência de marketing em Catanduva para tráfego pago, redes sociais, sites, vídeos, vendas e conteúdo em estúdio de podcast." />
-  <meta name="twitter:image" content="https://mercavejo.com.br/images/logo.webp" />
+  <meta name="twitter:image" content="https://www.mercavejo.com.br/images/og-image.png" />
 
   <!-- Robots -->
   <meta name="robots" content="index, follow" />
@@ -68,16 +80,17 @@
       "@graph": [
         {
           "@type": ["ProfessionalService", "LocalBusiness"],
-          "@id": "https://mercavejo.com.br/#organization",
+          "@id": "https://www.mercavejo.com.br/#organization",
           "name": "Mercavejo",
           "alternateName": "Mercavejo Marketing & Estúdio",
           "description": "Agência de marketing em Catanduva especializada em tráfego pago, gestão de redes sociais, criação de sites, identidade visual, vídeos, consultoria de vendas e produção de conteúdo em estúdio de podcast.",
-          "url": "https://mercavejo.com.br/",
-          "logo": "https://mercavejo.com.br/images/logo.webp",
-          "image": "https://mercavejo.com.br/images/hero-ai-clean.webp",
+          "url": "https://www.mercavejo.com.br/",
+          "logo": "https://www.mercavejo.com.br/images/logo.webp",
+          "image": "https://www.mercavejo.com.br/images/hero-ai-clean.webp",
           "telephone": "+55-17-99624-0418",
           "email": "contato@mercavejo.com.br",
-          "address": { "@type": "PostalAddress", "addressLocality": "Catanduva", "addressRegion": "SP", "addressCountry": "BR" },
+          "address": { "@type": "PostalAddress", "streetAddress": "Rua Teresina, 419 - Centro", "addressLocality": "Catanduva", "addressRegion": "SP", "postalCode": "15800-300", "addressCountry": "BR" },
+          "geo": { "@type": "GeoCoordinates", "latitude": -21.1429194, "longitude": -48.9747402 },
           "sameAs": ["https://www.instagram.com/mercavejo/", "https://www.facebook.com/mercavejobrasilmarketing/"],
           "openingHours": "Mo-Fr 08:00-18:00",
           "priceRange": "$$",
@@ -86,10 +99,10 @@
         },
         {
           "@type": "WebSite",
-          "@id": "https://mercavejo.com.br/#website",
-          "url": "https://mercavejo.com.br/",
+          "@id": "https://www.mercavejo.com.br/#website",
+          "url": "https://www.mercavejo.com.br/",
           "name": "Mercavejo | Agência de Marketing em Catanduva",
-          "publisher": { "@id": "https://mercavejo.com.br/#organization" },
+          "publisher": { "@id": "https://www.mercavejo.com.br/#organization" },
           "inLanguage": "pt-BR"
         },
         {
@@ -97,12 +110,54 @@
           "mainEntity": [
             { "@type": "Question", "name": "Em quanto tempo começarei a ver os primeiros resultados?", "acceptedAnswer": { "@type": "Answer", "text": "O tempo varia conforme o serviço. Campanhas de tráfego pago podem gerar leads nos primeiros dias, enquanto estratégias de SEO e conteúdo levam de 3 a 6 meses para maturação." } },
             { "@type": "Question", "name": "Vocês atendem empresas de qualquer segmento ou tamanho?", "acceptedAnswer": { "@type": "Answer", "text": "Atendemos profissionais liberais, clínicas de saúde e empresas de médio porte, adaptando a metodologia ao público e ao objetivo de cada negócio." } },
+            { "@type": "Question", "name": "Como acompanho o desempenho das minhas campanhas?", "acceptedAnswer": { "@type": "Answer", "text": "Transparência é nossa prioridade. Você receberá relatórios mensais detalhados e terá reuniões de alinhamento para entender exatamente onde seu investimento está sendo aplicado e qual o retorno gerado." } },
             { "@type": "Question", "name": "Preciso ter um site pronto para começar a anunciar?", "acceptedAnswer": { "@type": "Answer", "text": "Não. A Mercavejo também desenvolve landing pages de alta conversão para campanhas e captação de clientes." } },
+            { "@type": "Question", "name": "Qual o investimento mínimo recomendado para tráfego pago?", "acceptedAnswer": { "@type": "Answer", "text": "O investimento depende dos seus objetivos e da concorrência do seu nicho. Durante nossa consultoria inicial, analisamos seu mercado e sugerimos um valor que seja sustentável e traga resultados reais." } },
             { "@type": "Question", "name": "Como funciona o suporte após a contratação?", "acceptedAnswer": { "@type": "Answer", "text": "O cliente conta com canal direto de comunicação por WhatsApp e e-mail, além de acompanhamento do trabalho contratado." } }
           ]
         }
       ]
     }
+  </script>
+
+  <!-- Umami Analytics (coletor público) -->
+  <script>
+    (function () {
+      var allowedParams = ['utm_source', 'utm_medium', 'utm_campaign'];
+
+      function sanitizeUrl(value) {
+        if (!value) return value;
+        try {
+          var url = new URL(value, window.location.origin);
+          var kept = new URLSearchParams();
+          allowedParams.forEach(function (key) {
+            var param = url.searchParams.get(key);
+            if (param) kept.set(key, param);
+          });
+          url.search = kept.toString();
+          url.hash = '';
+          return url.toString();
+        } catch (_) {
+          return value;
+        }
+      }
+
+      window.__mercavejoUmamiBeforeSend = function (_type, payload) {
+        if (!payload) return payload;
+        if (payload.url) payload.url = sanitizeUrl(payload.url);
+        if (payload.referrer) payload.referrer = sanitizeUrl(payload.referrer);
+        return payload;
+      };
+    })();
+  </script>
+  <script
+    defer
+    src="https://coleta.mercavejo.com.br/script.js"
+    data-website-id="55ce24e9-0a0c-490f-8881-5cb98b193899"
+    data-host-url="https://coleta.mercavejo.com.br"
+    data-domains="mercavejo.com.br,www.mercavejo.com.br"
+    data-do-not-track="true"
+    data-before-send="__mercavejoUmamiBeforeSend">
   </script>
 </head>
 

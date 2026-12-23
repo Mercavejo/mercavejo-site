@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { trackLeadIntent } from '@/lib/analytics';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Briefcase,
@@ -14,7 +15,6 @@ import {
   Minus,
   ArrowRight,
 } from 'lucide-react';
-import Aurora from '@/components/effects/Aurora';
 
 type ServiceGroup = 'Todos' | 'Estratégia' | 'Conteúdo' | 'Performance' | 'Tecnologia';
 const groupLabels: ServiceGroup[] = ['Todos', 'Estratégia', 'Conteúdo', 'Performance', 'Tecnologia'];
@@ -92,35 +92,18 @@ export default function Services() {
   const visibleServices = activeGroup === 'Todos' ? services : services.filter((service) => groupById[service.id] === activeGroup);
 
   return (
-    <section id="services" className="relative overflow-hidden bg-[#20447D] py-20 sm:py-28">
-      <Aurora colors={['#20447D', '#d4b67b']} intensity={0.5} speed={0.9} />
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.08]"
-        style={{
-          backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.4) 1px, transparent 1px)',
-          backgroundSize: '32px 32px',
-        }}
-      />
-
-      <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="mx-auto max-w-2xl text-center"
-        >
+    <section id="services" className="bg-[#0F3A7D] py-20 sm:py-28">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-2xl text-center">
           <span className="mb-4 inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-[#d4b67b]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#d4b67b]" />
             Soluções completas
           </span>
           <h2 className="text-4xl font-display text-white sm:text-5xl">Nossos Serviços</h2>
-          <p className="mt-5 text-lg text-white/70">
+          <p className="mt-5 text-lg text-white/75">
             Soluções estratégicas desenhadas para escalar seu negócio no ambiente digital.
           </p>
-        </motion.div>
+        </div>
 
         <div className="mx-auto mt-8 flex max-w-4xl flex-wrap justify-center gap-2 sm:mt-10">
           {groupLabels.map((group) => (
@@ -183,6 +166,8 @@ export default function Services() {
                         href="#contact"
                         onClick={(e) => {
                           e.preventDefault();
+                          trackLeadIntent('services_cta', service.title);
+                          window.dispatchEvent(new CustomEvent('mercavejo:select-service', { detail: service.title }));
                           document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
                         }}
                         className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-[#d4b67b] transition-colors hover:text-white"

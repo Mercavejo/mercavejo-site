@@ -74,6 +74,8 @@ export default function Footer() {
                 href="https://wa.me/5517996240418"
                 target="_blank"
                 rel="noreferrer"
+                data-umami-event="whatsapp_click"
+                data-umami-event-posicao="rodape"
                 className="inline-flex items-center justify-center p-2 rounded-lg text-slate-600 hover:text-[#0F3A7D] hover:bg-slate-100 transition-colors"
                 aria-label="WhatsApp"
               >

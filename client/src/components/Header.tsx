@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLocation } from 'wouter';
@@ -6,15 +6,6 @@ import { useLocation } from 'wouter';
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [location, setLocation] = useLocation();
-  const [spot, setSpot] = useState<{ x: number; y: number } | null>(null);
-  const navRef = useRef<HTMLElement | null>(null);
-
-  const handleNavMove = (e: React.MouseEvent) => {
-    const el = navRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    setSpot({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-  };
 
   const navLinks = [
     { label: 'Serviços', href: '/#services' },
@@ -43,12 +34,16 @@ export default function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full">
-      <div className="absolute inset-0 -z-10 bg-[#0F3A7D]" />
+    <header className="sticky top-0 z-40 w-full bg-[#0F3A7D] border-b border-white/10">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[#d4b67b] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#0F3A7D]"
+      >
+        Pular para o conteúdo
+      </a>
 
-      <div className="bg-black/20 backdrop-blur-md shadow-lg">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-20">
             <a 
               href="/" 
               onClick={(e) => { e.preventDefault(); handleNavClick('/'); }}
@@ -57,25 +52,11 @@ export default function Header() {
               <img
                 src="/images/logo.webp"
                 alt="Mercavejo"
-                className="h-16 w-16 rounded-full object-cover ring-1 ring-white/20"
+                className="h-14 w-14 rounded-full object-cover ring-1 ring-white/20"
               />
             </a>
 
-            <nav
-              ref={navRef}
-              onMouseMove={handleNavMove}
-              onMouseLeave={() => setSpot(null)}
-              className="relative hidden md:flex items-center gap-8"
-            >
-              {spot && (
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background: `radial-gradient(150px circle at ${spot.x}px ${spot.y}px, rgba(212, 182, 123, 0.22), transparent 70%)`,
-                  }}
-                />
-              )}
+            <nav className="hidden md:flex items-center gap-8">
               {navLinks.map((link) => (
                 <a
                   key={link.label}
@@ -84,7 +65,7 @@ export default function Header() {
                     e.preventDefault();
                     handleNavClick(link.href);
                   }}
-                  className="text-white/85 hover:text-[#d4b67b] font-medium transition-colors duration-300"
+                  className="text-white/90 hover:text-[#d4b67b] font-medium transition-colors duration-200"
                 >
                   {link.label}
                 </a>
@@ -93,17 +74,19 @@ export default function Header() {
 
             <div className="hidden md:block">
               <Button
-                className="bg-[#0F3A7D] hover:bg-[#0a2555] text-white font-semibold px-6 py-2 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
+                className="bg-[#d4b67b] hover:bg-[#c9a36a] text-[#0F3A7D] font-semibold px-6 py-2.5 rounded-lg transition-colors duration-200"
                 onClick={() => handleNavClick('/#contact')}
               >
-                Fale Conosco
+                Solicite um Orçamento
               </Button>
             </div>
 
             <button
-              className="md:hidden p-2 rounded-lg hover:bg-white/10 transition-colors"
+              type="button"
+              className="md:hidden min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              aria-label="Toggle menu"
+              aria-label={isMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+              aria-expanded={isMenuOpen}
             >
               {isMenuOpen ? (
                 <X className="w-6 h-6 text-white" />
@@ -130,15 +113,14 @@ export default function Header() {
               ))}
 
               <Button
-                className="w-full bg-[#0F3A7D] hover:bg-[#0a2555] text-white font-semibold py-2 rounded-lg shadow-md hover:shadow-lg transition-all duration-300"
+                className="w-full bg-[#d4b67b] hover:bg-[#c9a36a] text-[#0F3A7D] font-semibold py-2.5 rounded-lg transition-colors duration-200"
                 onClick={() => handleNavClick('/#contact')}
               >
-                Fale Conosco
+                Solicite um Orçamento
               </Button>
             </nav>
           )}
         </div>
-      </div>
     </header>
   );
 }

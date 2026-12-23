@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import Header from "@/components/Header";
+import { usePageMeta } from "@/lib/seo";
+import { trackLeadIntent } from "@/lib/analytics";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Mic, Video, Scissors, Star, CheckCircle2, Instagram, ExternalLink, ClipboardList, Sparkles, Share2, ArrowRight } from "lucide-react";
-import { SpotlightOverlay, handleSpotlightMove } from '@/components/effects/spotlight';
+import { Mic, Video, Scissors, CheckCircle2, Instagram, ExternalLink, ClipboardList, Sparkles, Share2, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 
 const podcastPackages = [
@@ -123,6 +124,12 @@ export default function Podcast() {
     setPlayingCut(index);
   };
 
+  usePageMeta({
+    title: 'Estúdio de Podcast em Catanduva | Mercavejo',
+    description: 'Locação de estúdio de podcast profissional em Catanduva (R$ 500/hora) e produção completa com captação 4K, técnico de áudio e cortes para redes sociais.',
+    canonicalPath: '/podcast',
+  });
+
   const getPodcastBudgetHref = (packageName: string) => {
     const message = encodeURIComponent(`Olá! Vim pela página de podcast da Mercavejo e gostaria de solicitar um orçamento para o pacote ${packageName}.`);
     return `https://wa.me/${whatsappPhone}?text=${message}`;
@@ -132,14 +139,13 @@ export default function Podcast() {
     <div className="min-h-screen bg-white">
       <Header />
       
-      <main>
+      <main id="main-content">
         {/* Hero Section */}
         <section className="relative py-20 bg-[#0F3A7D] text-white overflow-hidden">
-          <img src="/images/Estúdio.webp" alt="Estúdio Mercavejo" className="absolute inset-0 h-full w-full object-cover object-center opacity-30" />
-          <div className="absolute inset-0 bg-[linear-gradient(115deg,rgba(15,58,125,0.96)_0%,rgba(15,58,125,0.78)_48%,rgba(15,58,125,0.55)_100%)]" />
-          <div className="absolute inset-0 opacity-20 [background-image:linear-gradient(rgba(255,255,255,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.12)_1px,transparent_1px)] [background-size:42px_42px]" />
+          <img src="/images/Estúdio.webp" alt="Estúdio Mercavejo" className="absolute inset-0 h-full w-full object-cover object-center opacity-25" />
+          <div className="absolute inset-0 bg-[#0F3A7D]/80" />
           
-          <div className="container mx-auto px-4 relative z-10">
+          <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="max-w-3xl">
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
@@ -170,53 +176,47 @@ export default function Podcast() {
 
         {/* Podcasts produzidos no estúdio */}
         <section id="podcast-directory" className="bg-slate-50 py-20 sm:py-28">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto mb-12 max-w-2xl text-center">
               <span className="mb-4 inline-flex rounded-full border border-[#d4b67b]/30 bg-[#d4b67b]/10 px-4 py-1 text-xs font-bold uppercase tracking-[0.2em] text-[#0F3A7D]">Conteúdo produzido pela Mercavejo</span>
               <h2 className="text-3xl font-display text-[#0F3A7D] sm:text-4xl">Podcasts que ganham voz no nosso estúdio</h2>
-              <p className="mt-4 text-gray-600">Marcas, especialistas e histórias transformadas em conteúdo para continuar trabalhando depois da gravação.</p>
+              <p className="mt-4 text-slate-600">Marcas, especialistas e histórias transformadas em conteúdo para continuar trabalhando depois da gravação.</p>
             </div>
 
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-              {podcastDirectory.map((podcast, index) => (
-                <motion.div
+              {podcastDirectory.map((podcast) => (
+                <div
                   key={podcast.name}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.35, delay: index * 0.035 }}
-                  onMouseMove={handleSpotlightMove}
-                  className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 text-center shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-4"
+                  className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 text-center shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-4"
                 >
-                  <SpotlightOverlay />
-                  <a href={podcast.href} target="_blank" rel="noopener noreferrer" className="relative block">
-                    <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-slate-50 p-3 sm:p-5">
-                      <img src={podcast.image} alt={`Logo do ${podcast.name}`} loading="lazy" className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105" />
+                  <a href={podcast.href} target="_blank" rel="noopener noreferrer" className="block">
+                    <div className="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-slate-50 p-3 sm:p-5">
+                      <img src={podcast.image} alt={`Logo do ${podcast.name}`} loading="lazy" className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]" />
                     </div>
-                    <div className="relative mt-3 flex items-center justify-center gap-1.5 text-sm font-semibold text-[#0F3A7D]">
+                    <div className="mt-3 flex items-center justify-center gap-1.5 text-sm font-semibold text-[#0F3A7D]">
                       {podcast.name}
                       <Instagram className="h-3.5 w-3.5 shrink-0 text-[#d4b67b]" />
                     </div>
-                    <span className="relative mt-1 inline-flex items-center gap-1 text-xs text-slate-400">Ver no Instagram <ExternalLink className="h-3 w-3" /></span>
+                    <span className="mt-1 inline-flex items-center gap-1 text-xs text-slate-500">Ver no Instagram <ExternalLink className="h-3 w-3" /></span>
                   </a>
                   {podcast.platforms && (
-                    <div className="relative mt-3 flex flex-wrap justify-center gap-1.5 border-t border-slate-100 pt-3">
+                    <div className="mt-3 flex flex-wrap justify-center gap-1.5 border-t border-slate-100 pt-3">
                       {podcast.platforms.map((platform) => (
-                        <a key={platform.label} href={platform.href} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#0F3A7D]/5 px-2 py-1 text-[10px] font-semibold text-[#0F3A7D] transition-colors hover:bg-[#d4b67b]/25" aria-label={`${platform.label} do ${podcast.name}`}>
+                        <a key={platform.label} href={platform.href} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[#0F3A7D]/5 px-2.5 py-1 text-xs font-semibold text-[#0F3A7D] transition-colors hover:bg-[#d4b67b]/25" aria-label={`${platform.label} do ${podcast.name}`}>
                           {platform.label}
                         </a>
                       ))}
                     </div>
                   )}
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>
         </section>
 
         {/* Por que nós? */}
-        <section className="py-20 bg-gray-50">
-          <div className="container mx-auto px-4">
+        <section className="py-20 bg-white">
+          <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-16">
               <h2 className="text-3xl md:text-4xl font-display text-[#0F3A7D] mb-4">Por que gravar no Estúdio Mercavejo?</h2>
               <p className="text-gray-600 max-w-2xl mx-auto">Tecnologia de ponta e visão estratégica de marketing unidas em um só lugar.</p>
@@ -243,9 +243,9 @@ export default function Podcast() {
         </section>
 
         {/* Seção de Cortes */}
-        <section className="py-20 bg-white">
-          <div className="container mx-auto px-4">
-            <div className="mx-auto max-w-7xl">
+        <section className="py-20 bg-slate-50">
+          <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div>
               <div className="mx-auto mb-10 max-w-3xl text-center">
                 <span className="mb-3 inline-flex rounded-full border border-[#d4b67b]/30 bg-[#d4b67b]/10 px-4 py-1 text-xs font-bold uppercase tracking-[0.2em] text-[#0F3A7D]">Portfólio em vídeo</span>
                 <h2 className="text-3xl md:text-4xl font-display text-[#0F3A7D] mb-4">O Poder dos Cortes</h2>
@@ -267,7 +267,7 @@ export default function Podcast() {
                           setPlayingCut(null);
                           setSelectedCutFilter(filter);
                         }}
-                        className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${isActive ? 'border-[#0F3A7D] bg-[#0F3A7D] text-white' : 'border-[#0F3A7D]/15 bg-white text-[#0F3A7D] hover:border-[#d4b67b] hover:bg-[#d4b67b]/10'}`}
+                        className={`min-h-11 rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${isActive ? 'border-[#0F3A7D] bg-[#0F3A7D] text-white' : 'border-[#0F3A7D]/15 bg-white text-[#0F3A7D] hover:border-[#d4b67b] hover:bg-[#d4b67b]/10'}`}
                         aria-pressed={isActive}
                       >
                         {filter}
@@ -316,8 +316,8 @@ export default function Podcast() {
         </section>
 
         {/* Processo de produção */}
-        <section className="bg-slate-50 py-20 sm:py-28">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <section className="bg-white py-20 sm:py-28">
+          <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto mb-14 max-w-2xl text-center">
               <span className="mb-4 inline-flex rounded-full border border-[#d4b67b]/30 bg-[#d4b67b]/10 px-4 py-1 text-xs font-bold uppercase tracking-[0.2em] text-[#0F3A7D]">Da agenda à publicação</span>
               <h2 className="text-3xl font-display text-[#0F3A7D] sm:text-4xl">Um processo pensado para gerar conteúdo</h2>
@@ -332,19 +332,19 @@ export default function Podcast() {
                 { number: '03', title: 'Edição personalizada', text: 'Editamos áudio, vídeo e ritmo de acordo com o que você quiser.', icon: Sparkles },
                 { number: '04', title: 'Cortes escolhidos por você', text: 'Você seleciona os melhores momentos que serão transformados em cortes.', icon: Scissors },
                 { number: '05', title: 'Publicação', text: 'Conteúdo pronto para circular e gerar alcance.', icon: Share2 },
-              ].map((step, index) => {
+              ].map((step) => {
                 const Icon = step.icon;
                 return (
-                  <motion.div key={step.number} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: 0.4, delay: index * 0.07 }} className="relative z-10 flex gap-4 md:block md:text-center">
-                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-4 border-slate-50 bg-[#0F3A7D] text-[#d4b67b] shadow-lg md:mx-auto">
+                  <div key={step.number} className="relative z-10 flex gap-4 md:block md:text-center">
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-4 border-white bg-[#0F3A7D] text-[#d4b67b] shadow-lg md:mx-auto">
                       <Icon className="h-6 w-6" />
                     </div>
                     <div className="pt-1 md:pt-5">
                       <span className="text-xs font-bold tracking-[0.2em] text-[#d4b67b]">{step.number}</span>
                       <h3 className="mt-1 text-xl font-bold text-[#0F3A7D]">{step.title}</h3>
-                      <p className="mt-2 max-w-[190px] text-sm leading-relaxed text-gray-600 md:mx-auto">{step.text}</p>
+                      <p className="mt-2 max-w-[190px] text-sm leading-relaxed text-slate-600 md:mx-auto">{step.text}</p>
                     </div>
-                  </motion.div>
+                  </div>
                 );
               })}
             </div>
@@ -352,14 +352,14 @@ export default function Podcast() {
         </section>
 
         {/* FAQ */}
-        <section id="faq" className="bg-white py-20 sm:py-28">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <section id="faq" className="bg-slate-50 py-20 sm:py-28">
+          <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto mb-12 max-w-2xl text-center">
               <span className="mb-4 inline-flex rounded-full border border-[#d4b67b]/30 bg-[#d4b67b]/10 px-4 py-1 text-xs font-bold uppercase tracking-[0.2em] text-[#0F3A7D]">Dúvidas frequentes</span>
               <h2 className="text-3xl font-display text-[#0F3A7D] sm:text-4xl">Tudo para você gravar com segurança</h2>
-              <p className="mt-4 text-gray-600">Veja como funciona a locação e a produção do seu podcast antes de agendar.</p>
+              <p className="mt-4 text-slate-600">Veja como funciona a locação e a produção do seu podcast antes de agendar.</p>
             </div>
-            <div className="mx-auto max-w-3xl divide-y divide-slate-200 rounded-3xl border border-slate-200 bg-slate-50 px-6 shadow-sm sm:px-8">
+            <div className="mx-auto max-w-3xl divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-6 shadow-sm sm:px-8">
               {faqItems.map((item) => (
                 <details key={item.question} className="group py-5">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-left font-semibold text-[#0F3A7D] [&::-webkit-details-marker]:hidden">
@@ -375,7 +375,7 @@ export default function Podcast() {
 
         {/* Pacotes */}
         <section id="packages" className="py-20 bg-[#0F3A7D] text-white">
-          <div className="container mx-auto px-4">
+          <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-16">
               <h2 className="text-3xl md:text-4xl font-display mb-4">Planos para seu Podcast</h2>
               <p className="text-white/70">Escolha a melhor forma de começar sua jornada no áudio e vídeo.</p>
@@ -383,8 +383,8 @@ export default function Podcast() {
             
             <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
               {podcastPackages.map((pkg, i) => (
-                <div key={i} onMouseMove={handleSpotlightMove} className={`group relative overflow-hidden p-8 rounded-3xl border transition duration-300 hover:-translate-y-1 hover:shadow-2xl ${pkg.featured ? 'border-[#d4b67b] bg-white/10 shadow-[0_24px_70px_-35px_rgba(212,182,123,0.7)]' : 'border-white/10 bg-white/5 hover:border-white/20'}`}>
-                  <SpotlightOverlay />                  {pkg.featured && (
+                <div key={i} className={`group relative overflow-hidden p-8 rounded-2xl border transition duration-200 hover:-translate-y-0.5 hover:shadow-xl ${pkg.featured ? 'border-[#d4b67b] bg-white/10' : 'border-white/15 bg-white/5 hover:border-white/25'}`}>
+                  {pkg.featured && (
                     <span className="absolute right-6 top-5 rounded-full bg-[#d4b67b] px-4 py-1 text-xs font-bold text-[#0F3A7D] shadow-lg">
                       MAIS COMPLETO
                     </span>
@@ -408,7 +408,14 @@ export default function Podcast() {
                     asChild
                     className={`w-full py-6 font-bold ${pkg.featured ? 'bg-[#d4b67b] text-[#0F3A7D] hover:bg-[#bfa46e]' : 'bg-white/10 text-white hover:bg-white/20'}`}
                   >
-                    <a href={getPodcastBudgetHref(pkg.name)} target="_blank" rel="noopener noreferrer">
+                    <a
+                      href={getPodcastBudgetHref(pkg.name)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackLeadIntent('podcast_package', pkg.name)}
+                      data-umami-event="whatsapp_click"
+                      data-umami-event-posicao="podcast"
+                    >
                       Solicitar Orçamento <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                     </a>
                   </Button>

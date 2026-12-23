@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
+import { trackLeadIntent } from "@/lib/analytics";
 
 export default function WhatsAppButton() {
   const phoneNumber = "5517996240418";
@@ -16,6 +17,9 @@ export default function WhatsAppButton() {
       whileHover={{ scale: 1.1 }}
       whileTap={{ scale: 0.9 }}
       className="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-2xl flex items-center justify-center group"
+      onClick={() => trackLeadIntent("floating_whatsapp")}
+      data-umami-event="whatsapp_click"
+      data-umami-event-posicao="flutuante"
       aria-label="Contato via WhatsApp"
     >
       <MessageCircle className="w-8 h-8" />
