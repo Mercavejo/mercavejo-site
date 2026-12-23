@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Header from "@/components/Header";
 import { usePageMeta } from "@/lib/seo";
+import { faqItems, podcastFaqSchema, podcastMeta } from "@/data/podcast";
 import { trackLeadIntent } from "@/lib/analytics";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -40,16 +41,16 @@ const podcastPackages = [
 ];
 
 const podcastDirectory = [
-  { name: 'Treina que Sara', image: '/images/podcasts/treina-que-sara.png', href: 'https://www.instagram.com/treinaquesara/' },
-  { name: 'Antes da Consulta', image: '/images/podcasts/antes-da-consulta.png', href: 'https://www.instagram.com/podcastantesdaconsulta/' },
-  { name: 'Café com Zakia', image: '/images/podcasts/cafe-com-zakia.jpg', href: 'https://www.instagram.com/cafecomzakia/' },
-  { name: 'Sai do Raso', image: '/images/podcasts/sai-do-raso.png', href: 'https://www.instagram.com/lamanna_psicologa/', platforms: [{ label: 'YouTube', href: 'https://www.youtube.com/@Sa%C3%ADdoRaso' }] },
-  { name: 'Gente Amiga', image: '/images/podcasts/kung-fu-cast.jpg', href: 'https://www.instagram.com/podcastgenteamiga/' },
-  { name: 'Entre Mães no Espectro', image: '/images/podcasts/entre-maes-no-espectro.jpg', href: 'https://www.instagram.com/entremaesnoespectro/', platforms: [{ label: 'YouTube', href: 'https://www.youtube.com/@EntreM%C3%A3esnoEspectro' }, { label: 'Spotify', href: 'https://open.spotify.com/show/2smJswLjejkmSHDgYyrcNN' }, { label: 'TikTok', href: 'https://www.tiktok.com/@entremaesnoespectro' }] },
-  { name: 'Consert Cast', image: '/images/podcasts/consert-cast.png', href: 'https://www.instagram.com/consertcast/', platforms: [{ label: 'YouTube', href: 'https://www.youtube.com/@ConsertCast' }, { label: 'Spotify', href: 'https://open.spotify.com/show/5dz3gLiANnDZCBLJndiCvt' }, { label: 'TikTok', href: 'https://www.tiktok.com/@consertcast' }] },
-  { name: 'SeAmar Podcast', image: '/images/podcasts/seamar.png', href: 'https://www.instagram.com/seamarpodcast/' },
-  { name: 'Kung-Fu Cast', image: '/images/podcasts/gente-amiga.png', href: 'https://www.instagram.com/tigresdeshaolin/' },
-  { name: 'CeC Vida e Negócios', image: '/images/podcasts/cec-vida-e-negocio.png', href: 'https://www.instagram.com/cecvidaenegociopodcast/', platforms: [{ label: 'YouTube', href: 'https://www.youtube.com/@cecvidaenegociopodcast/' }] },
+  { name: 'Treina que Sara', image: '/images/web/podcast-treina-que-sara.webp', href: 'https://www.instagram.com/treinaquesara/' },
+  { name: 'Antes da Consulta', image: '/images/web/podcast-antes-da-consulta.webp', href: 'https://www.instagram.com/podcastantesdaconsulta/' },
+  { name: 'Café com Zakia', image: '/images/web/podcast-cafe-com-zakia.webp', href: 'https://www.instagram.com/cafecomzakia/' },
+  { name: 'Sai do Raso', image: '/images/web/podcast-sai-do-raso.webp', href: 'https://www.instagram.com/lamanna_psicologa/', platforms: [{ label: 'YouTube', href: 'https://www.youtube.com/@Sa%C3%ADdoRaso' }] },
+  { name: 'Gente Amiga', image: '/images/web/podcast-kung-fu-cast.webp', href: 'https://www.instagram.com/podcastgenteamiga/' },
+  { name: 'Entre Mães no Espectro', image: '/images/web/podcast-entre-maes-no-espectro.webp', href: 'https://www.instagram.com/entremaesnoespectro/', platforms: [{ label: 'YouTube', href: 'https://www.youtube.com/@EntreM%C3%A3esnoEspectro' }, { label: 'Spotify', href: 'https://open.spotify.com/show/2smJswLjejkmSHDgYyrcNN' }, { label: 'TikTok', href: 'https://www.tiktok.com/@entremaesnoespectro' }] },
+  { name: 'Consert Cast', image: '/images/web/podcast-consert-cast.webp', href: 'https://www.instagram.com/consertcast/', platforms: [{ label: 'YouTube', href: 'https://www.youtube.com/@ConsertCast' }, { label: 'Spotify', href: 'https://open.spotify.com/show/5dz3gLiANnDZCBLJndiCvt' }, { label: 'TikTok', href: 'https://www.tiktok.com/@consertcast' }] },
+  { name: 'SeAmar Podcast', image: '/images/web/podcast-seamar.webp', href: 'https://www.instagram.com/seamarpodcast/' },
+  { name: 'Kung-Fu Cast', image: '/images/web/podcast-gente-amiga.webp', href: 'https://www.instagram.com/tigresdeshaolin/' },
+  { name: 'CeC Vida e Negócios', image: '/images/web/podcast-cec-vida-e-negocio.webp', href: 'https://www.instagram.com/cecvidaenegociopodcast/', platforms: [{ label: 'YouTube', href: 'https://www.youtube.com/@cecvidaenegociopodcast/' }] },
 ];
 
 
@@ -66,14 +67,6 @@ const cutExamples = [
   { title: 'CeC Vida e Negócios — Corte 01', type: 'Corte vertical', podcast: 'CeC', video: '/images/cec-vida-e-negocios-corte.mp4', poster: '/images/cec-vida-e-negocios-corte-poster.jpg' },
 ];
 
-const faqItems = [
-  { question: 'Quanto custa a locação do estúdio?', answer: 'A locação do estúdio custa R$ 500 por hora e inclui cenário, iluminação profissional, até quatro microfones, acompanhamento técnico de áudio, gravação em 4K e entrega dos arquivos brutos.' },
-  { question: 'Quantas pessoas podem participar da gravação?', answer: 'O estúdio comporta até quatro participantes com microfones individuais, mantendo uma estrutura confortável para conversas, entrevistas e mesas de podcast.' },
-  { question: 'Vocês fazem a edição e os cortes?', answer: 'Sim. Na Produção Completa, cuidamos da edição do episódio, tratamento de áudio e cor, criação de capas e cortes para redes sociais.' },
-  { question: 'Quem escolhe os melhores momentos para os cortes?', answer: 'A seleção dos momentos é feita por você. Depois, nossa equipe transforma os trechos escolhidos em cortes verticais prontos para publicar.' },
-  { question: 'Como faço para agendar?', answer: 'Clique em Solicitar Orçamento, informe o formato desejado e nossa equipe retorna pelo WhatsApp para confirmar disponibilidade e próximos passos.' },
-];
-
 const cutFilters = ['Todos', 'Consert Cast', 'Entre Mães', 'Sai do Raso', 'CeC', 'Outros'];
 
 export default function Podcast() {
@@ -83,26 +76,7 @@ export default function Podcast() {
   const [selectedCutFilter, setSelectedCutFilter] = useState('Todos');
 
   useEffect(() => {
-    document.title = 'Estúdio de Podcast em Catanduva | Mercavejo';
-    const description = 'Grave seu podcast em um estúdio profissional em Catanduva, com áudio, vídeo 4K, edição, cortes para redes sociais e publicação completa.';
-    let meta = document.querySelector('meta[name="description"]');
-    if (!meta) {
-      meta = document.createElement('meta');
-      meta.setAttribute('name', 'description');
-      document.head.appendChild(meta);
-    }
-    meta.setAttribute('content', description);
-
-    const canonicalUrl = 'https://www.mercavejo.com.br/podcast';
-    let canonical = document.querySelector('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement('link');
-      canonical.setAttribute('rel', 'canonical');
-      document.head.appendChild(canonical);
-    }
-    canonical.setAttribute('href', canonicalUrl);
-
-    const structuredData = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqItems.map((item) => ({ '@type': 'Question', name: item.question, acceptedAnswer: { '@type': 'Answer', text: item.answer } })) };
+    const structuredData = podcastFaqSchema;
     let schema = document.getElementById('podcast-faq-schema') as HTMLScriptElement | null;
     if (!schema) {
       schema = document.createElement('script');
@@ -124,11 +98,7 @@ export default function Podcast() {
     setPlayingCut(index);
   };
 
-  usePageMeta({
-    title: 'Estúdio de Podcast em Catanduva | Mercavejo',
-    description: 'Locação de estúdio de podcast profissional em Catanduva (R$ 500/hora) e produção completa com captação 4K, técnico de áudio e cortes para redes sociais.',
-    canonicalPath: '/podcast',
-  });
+  usePageMeta(podcastMeta);
 
   const getPodcastBudgetHref = (packageName: string) => {
     const message = encodeURIComponent(`Olá! Vim pela página de podcast da Mercavejo e gostaria de solicitar um orçamento para o pacote ${packageName}.`);
@@ -142,7 +112,7 @@ export default function Podcast() {
       <main id="main-content">
         {/* Hero Section */}
         <section className="relative py-20 bg-[#0F3A7D] text-white overflow-hidden">
-          <img src="/images/Estúdio.webp" alt="Estúdio Mercavejo" className="absolute inset-0 h-full w-full object-cover object-center opacity-25" />
+          <img src="/images/web/estudio.webp" alt="Estúdio Mercavejo" className="absolute inset-0 h-full w-full object-cover object-center opacity-25" />
           <div className="absolute inset-0 bg-[#0F3A7D]/80" />
           
           <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">

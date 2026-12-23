@@ -6,7 +6,7 @@ import { trackLeadIntent } from '@/lib/analytics';
 
 export default function Hero() {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
 
   useEffect(() => {
@@ -14,15 +14,18 @@ export default function Hero() {
     if (!video) return;
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      video.pause();
-      setIsPlaying(false);
+    if (prefersReduced) return;
+
+    // O vídeo (3,4 MB) só começa a baixar depois que a página terminou de carregar.
+    const start = () => {
+      video.play().catch(() => setIsPlaying(false));
+    };
+    if (document.readyState === 'complete') {
+      start();
       return;
     }
-
-    video.play().catch(() => {
-      setIsPlaying(false);
-    });
+    window.addEventListener('load', start, { once: true });
+    return () => window.removeEventListener('load', start);
   }, []);
 
   const togglePlay = () => {
@@ -108,11 +111,11 @@ export default function Hero() {
               <video
                 ref={videoRef}
                 src="/images/mercavejo-hero.mp4"
-                poster="/images/Estúdio.webp"
+                poster="/images/web/estudio-capa.webp"
                 muted={isMuted}
                 loop
                 playsInline
-                preload="metadata"
+                preload="none"
                 onPlay={() => setIsPlaying(true)}
                 onPause={() => setIsPlaying(false)}
                 aria-label="Tour pelo espaço e estúdio da Mercavejo em Catanduva"

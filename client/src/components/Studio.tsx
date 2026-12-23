@@ -91,7 +91,7 @@ export default function Studio() {
           <div className="order-1 lg:order-2">
             <div className="group overflow-hidden rounded-2xl bg-slate-200 shadow-lg ring-1 ring-slate-200">
               <img
-                src="/images/Estúdio.webp"
+                src="/images/web/estudio.webp"
                 alt="Estúdio Mercavejo"
                 className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                 loading="lazy"

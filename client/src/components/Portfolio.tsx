@@ -4,14 +4,14 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 type PortfolioItem = { title: string; category: 'Social Media' | 'Design'; image: string };
 const portfolioItems: PortfolioItem[] = [
-  { title: 'Exonline', category: 'Design', image: '/images/exonlinearte.webp' },
-  { title: 'Optica Brasil', category: 'Design', image: '/images/opticaarte.webp' },
-  { title: 'Sublime', category: 'Design', image: '/images/sublimearte.jpg' },
-  { title: 'Mercavejo', category: 'Design', image: '/images/mercavejoarte.png' },
-  { title: 'Faveni', category: 'Social Media', image: '/images/faveniarte.webp' },
-  { title: 'Netflex', category: 'Social Media', image: '/images/netflexarte.png' },
-  { title: 'Rio Fibra', category: 'Social Media', image: '/images/riofibraarte.webp' },
-  { title: 'Açougue Scoz', category: 'Social Media', image: '/images/scozarte.png' },
+  { title: 'Exonline', category: 'Design', image: '/images/web/arte-exonlinearte.webp' },
+  { title: 'Optica Brasil', category: 'Design', image: '/images/web/arte-opticaarte.webp' },
+  { title: 'Sublime', category: 'Design', image: '/images/web/arte-sublimearte.webp' },
+  { title: 'Mercavejo', category: 'Design', image: '/images/web/arte-mercavejoarte.webp' },
+  { title: 'Faveni', category: 'Social Media', image: '/images/web/arte-faveniarte.webp' },
+  { title: 'Netflex', category: 'Social Media', image: '/images/web/arte-netflexarte.webp' },
+  { title: 'Rio Fibra', category: 'Social Media', image: '/images/web/arte-riofibraarte.webp' },
+  { title: 'Açougue Scoz', category: 'Social Media', image: '/images/web/arte-scozarte.webp' },
 ];
 
 export default function Portfolio() {

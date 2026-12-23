@@ -1,12 +1,12 @@
 const clients = [
-  { name: 'Exonline', logo: '/images/exonline.webp', isWhite: true },
-  { name: 'Fidelidade', logo: '/images/fidelidade.webp', isWhite: false },
-  { name: 'Óptica Brasil', logo: '/images/optica.webp', isWhite: true },
-  { name: 'Luciana', logo: '/images/luciana.webp', isWhite: false },
-  { name: 'Rio Fibra', logo: '/images/riofibra.webp', isWhite: true },
-  { name: 'Netflex', logo: '/images/netflex.webp', isWhite: true },
-  { name: 'Açougue Scoz', logo: '/images/scoz.webp', isWhite: false },
-  { name: 'Vox FM', logo: '/images/voxfm.webp', isWhite: false },
+  { name: 'Exonline', logo: '/images/web/logo-exonline.webp', isWhite: true },
+  { name: 'Fidelidade', logo: '/images/web/logo-fidelidade.webp', isWhite: false },
+  { name: 'Óptica Brasil', logo: '/images/web/logo-optica.webp', isWhite: true },
+  { name: 'Luciana', logo: '/images/web/logo-luciana.webp', isWhite: false },
+  { name: 'Rio Fibra', logo: '/images/web/logo-riofibra.webp', isWhite: true },
+  { name: 'Netflex', logo: '/images/web/logo-netflex.webp', isWhite: true },
+  { name: 'Açougue Scoz', logo: '/images/web/logo-scoz.webp', isWhite: false },
+  { name: 'Vox FM', logo: '/images/web/logo-voxfm.webp', isWhite: false },
 ];
 
 export default function Clients() {
